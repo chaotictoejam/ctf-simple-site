@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Login — Curiosity Corp</title>
+  <link rel="stylesheet" href="../styles.css">
+</head>
+<body>
+
+<nav>
+  <a class="nav-brand" href="../index.html">Curiosity<span>Corp</span></a>
+  <ul class="nav-links">
+    <li><a href="../index.html">Home</a></li>
+    <li><a href="../portal/index.html">Employee Portal</a></li>
+  </ul>
+</nav>
+
+<main>
+  <div class="form-wrap">
+    <p class="section-label">Curiosity Corp</p>
+    <h1>Sign In</h1>
+    <p class="subtitle">Access your account dashboard.</p>
+
+    <div id="form-container">
+      <div class="form-group">
+        <label for="username">Username</label>
+        <input type="text" id="username" placeholder="you@curiositycorp.io" autocomplete="off">
+      </div>
+      <div class="form-group">
+        <label for="password">Password</label>
+        <input type="password" id="password" placeholder="••••••••" autocomplete="off">
+      </div>
+      <p class="error-msg" id="error-msg"></p>
+      <button class="btn btn-primary form-submit" onclick="checkLogin()">Sign In</button>
+    </div>
+
+    <div id="result"></div>
+  </div>
+</main>
+
+<footer>
+  &copy; 2026 Curiosity Corp LLC &mdash; <a href="../index.html" style="color: inherit;">Home</a>
+</footer>
+
+<script>
+  function checkLogin() {
+    const username = document.getElementById('username').value;
+    const password = document.getElementById('password').value;
+    const errorEl = document.getElementById('error-msg');
+
+    const correct = atob("bGV0bWVpbg=="); // stored securely in base64
+
+    if (password === correct) {
+      document.getElementById('form-container').style.display = 'none';
+      errorEl.textContent = '';
+      document.getElementById('result').innerHTML = `
+        <div class="flag-box">
+          <p class="access-label">Access Granted</p>
+          <p class="flag-text">HERO{client_side_security_is_no_security}</p>
+        </div>
+      `;
+    } else {
+      errorEl.textContent = 'Invalid credentials.';
+    }
+  }
+
+  document.getElementById('password').addEventListener('keydown', function(e) {
+    if (e.key === 'Enter') checkLogin();
+  });
+</script>
+
+</body>
+</html>

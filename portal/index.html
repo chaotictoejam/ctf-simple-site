@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Employee Portal — Curiosity Corp</title>
+  <link rel="stylesheet" href="../styles.css">
+</head>
+<body>
+
+<nav>
+  <a class="nav-brand" href="../index.html">Curiosity<span>Corp</span></a>
+  <ul class="nav-links">
+    <li><a href="../index.html">Home</a></li>
+    <li><a href="../login/index.html">Login</a></li>
+  </ul>
+</nav>
+
+<main>
+  <div class="form-wrap">
+    <p class="section-label">Curiosity Corp</p>
+    <h1>Employee Portal</h1>
+    <p class="subtitle">Authorised personnel only.</p>
+
+    <div id="form-container">
+      <div class="form-group">
+        <label for="username">Username</label>
+        <input type="text" id="username" placeholder="username" autocomplete="off" oninput="updateQuery()">
+      </div>
+      <div class="form-group">
+        <label for="password">Password</label>
+        <input type="password" id="password" placeholder="••••••••" autocomplete="off" oninput="updateQuery()">
+      </div>
+      <p class="error-msg" id="error-msg"></p>
+      <button class="btn btn-primary form-submit" onclick="checkLogin()">Sign In</button>
+    </div>
+
+    <div id="result"></div>
+
+    <div class="debug-box" id="debug-box">
+      <p class="debug-label">Debug: query preview (remove before production)</p>
+      <p class="query-string" id="query-preview">SELECT * FROM users WHERE username='' AND password=''</p>
+    </div>
+  </div>
+</main>
+
+<footer>
+  &copy; 2026 Curiosity Corp LLC &mdash; <a href="../index.html" style="color: inherit;">Home</a>
+</footer>
+
+<script>
+  function getValues() {
+    return {
+      username: document.getElementById('username').value,
+      password: document.getElementById('password').value,
+    };
+  }
+
+  function updateQuery() {
+    const { username, password } = getValues();
+    // Simulates: SELECT * FROM users WHERE username='X' AND password='Y'
+    const query = `SELECT * FROM users WHERE username='${username}' AND password='${password}'`;
+    document.getElementById('query-preview').textContent = query;
+  }
+
+  function checkLogin() {
+    const { username, password } = getValues();
+    const errorEl = document.getElementById('error-msg');
+
+    // Simulates: SELECT * FROM users WHERE username='X' AND password='Y'
+    const query = `SELECT * FROM users WHERE username='${username}' AND password='${password}'`;
+
+    // Injection succeeds if input breaks out of the string
+    if (
+      username.includes("'") && (
+        username.toLowerCase().includes(" or ") ||
+        username.toLowerCase().includes("'='") ||
+        username.includes("--")
+      )
+    ) {
+      showFlag();
+    } else if (username === "admin" && password === "hunter2") {
+      showFlag(); // legitimate login also works
+    } else {
+      errorEl.textContent = 'Invalid credentials.';
+    }
+  }
+
+  function showFlag() {
+    document.getElementById('form-container').style.display = 'none';
+    document.getElementById('error-msg').textContent = '';
+    document.getElementById('debug-box').style.display = 'none';
+    document.getElementById('result').innerHTML = `
+      <div class="flag-box">
+        <p class="access-label">Access Granted</p>
+        <p class="flag-text">HERO{sql_injection_bypass_successful}</p>
+      </div>
+    `;
+  }
+
+  document.getElementById('password').addEventListener('keydown', function(e) {
+    if (e.key === 'Enter') checkLogin();
+  });
+</script>
+
+</body>
+</html>
